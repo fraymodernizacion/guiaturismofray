@@ -24,13 +24,13 @@ const DEFAULT_ESQUIU_STOPS: RecorridoEsquiuStopConfig[] = [
   {
     placeId: 'iglesia-san-jose',
     order: 2,
-    distanceFromPrevious: '800 m desde la Casa Natal',
+    distanceFromPrevious: '100 m desde Casa Natal',
     tip: 'Templo de 1780 donde fue bautizado el Beato Esquiú, con pila bautismal histórica y retablo colonial.',
   },
   {
     placeId: 'monumento-esquiu',
     order: 3,
-    distanceFromPrevious: '1.2 km desde la Iglesia de San José',
+    distanceFromPrevious: '150 m desde Casa Natal',
     tip: 'Imponente escultura conmemorativa con tres arcadas franciscanas y mirador panorámico.',
   },
 ];
@@ -150,9 +150,9 @@ export const RecorridoEsquiuSection: React.FC = () => {
             typeof rawDistance === 'string' && rawDistance.trim() !== ''
               ? rawDistance.trim()
               : index === 1
-              ? '800 m desde la Casa Natal'
+              ? '100 m desde Casa Natal'
               : index === 2
-              ? '1.2 km desde la Iglesia de San José'
+              ? '150 m desde Casa Natal'
               : '';
 
           // Fotografía oficial vinculada

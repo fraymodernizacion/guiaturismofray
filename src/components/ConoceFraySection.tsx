@@ -60,18 +60,20 @@ export const ConoceFraySection: React.FC = () => {
       <div className="bg-gradient-to-br from-emerald-950 via-teal-950 to-slate-900 text-white rounded-3xl p-5 sm:p-6 shadow-md border border-emerald-500/20 space-y-3 relative overflow-hidden">
         <div className="relative z-10 space-y-2.5">
           {conoceConfig.leadParagraph ? (
-            <p className="text-emerald-50 text-xs sm:text-sm font-normal leading-relaxed">
+            <p className="text-emerald-50 text-xs sm:text-sm font-normal leading-relaxed whitespace-pre-line">
               {conoceConfig.leadParagraph}
             </p>
           ) : (
-            <p className="text-emerald-50 text-xs sm:text-sm font-normal leading-relaxed">
-              Ubicado en la <span className="text-white font-bold">Región Centro de Catamarca</span> e integrado al Valle Central, <span className="text-emerald-300 font-bold">Fray Mamerto Esquiú</span> combina paisajes serranos, naturaleza, historia, espiritualidad y una profunda identidad cultural.
-            </p>
-          )}
+            <>
+              <p className="text-emerald-50 text-xs sm:text-sm font-normal leading-relaxed">
+                Ubicado en la <span className="text-white font-bold">Región Centro de Catamarca</span> e integrado al Valle Central, <span className="text-emerald-300 font-bold">Fray Mamerto Esquiú</span> combina paisajes serranos, naturaleza, historia, espiritualidad y una profunda identidad cultural.
+              </p>
 
-          <p className="text-teal-100/80 text-xs leading-relaxed">
-            Su territorio se despliega en un valle rodeado por formaciones montañosas: la imponente <span className="text-white font-semibold">Sierra de Gracián</span> al este y las sierras hacia la Capital al oeste. El <span className="text-white font-semibold">Río del Valle</span> atraviesa sus pueblos y da vida al emblemático <span className="text-emerald-300 font-semibold">Dique Las Pirquitas</span>.
-          </p>
+              <p className="text-teal-100/80 text-xs leading-relaxed">
+                Su territorio se despliega en un valle rodeado por formaciones montañosas: la imponente <span className="text-white font-semibold">Sierra de Gracián</span> al este y las sierras hacia la Capital al oeste. El <span className="text-white font-semibold">Río del Valle</span> atraviesa sus pueblos y da vida al emblemático <span className="text-emerald-300 font-semibold">Dique Las Pirquitas</span>.
+              </p>
+            </>
+          )}
 
           {showFullHistory && (
             <div className="pt-3 border-t border-emerald-700/40 space-y-2 text-xs text-slate-300">

@@ -18,7 +18,6 @@ import { AdminLoginModal } from './components/AdminLoginModal';
 import { SectionEditorModal } from './components/SectionEditorModal';
 import { PlaceEditorModal } from './components/PlaceEditorModal';
 import { AudioPlayerFloating } from './components/AudioPlayerFloating';
-import { LocationWelcomeModal } from './components/LocationWelcomeModal';
 import { GpsTestView } from './components/GpsTestView';
 import { trackAnalyticsEvent } from './utils/analytics';
 
@@ -43,10 +42,6 @@ const MainAppRouter: React.FC = () => {
     activeTab,
     activeCategory,
     selectedPlace,
-    isLocationPromptModalOpen,
-    allowLocationPermission,
-    denyLocationPermission,
-    isLocating,
   } = useData();
 
   const lastTrackedTabRef = React.useRef<string>('inicio');
@@ -121,12 +116,6 @@ const MainAppRouter: React.FC = () => {
       <BottomNav />
 
       {/* Public & Admin Modals / Dialogs */}
-      <LocationWelcomeModal
-        isOpen={isLocationPromptModalOpen}
-        onAllow={allowLocationPermission}
-        onDeny={denyLocationPermission}
-        isLocating={isLocating}
-      />
       <PlaceDetailModal />
       <UsefulInfoModal />
       <QrShareModal />

@@ -18,6 +18,42 @@ import {
 import { DEFAULT_SITE_CONFIG } from '../data/defaultSiteConfig.ts';
 import type { Audioguide, Place, TouristEvent } from '../types.ts';
 import type { SiteConfig } from '../types/siteConfig.ts';
+import bundledSnapshotMeta from '../../data/snapshot_meta.json';
+import bundledPlaces from '../../data/places.json';
+import bundledEvents from '../../data/events.json';
+import bundledAudioguides from '../../data/audioguides.json';
+import bundledSiteConfig from '../../data/site_config.json';
+
+const SNAPSHOT_SYNC_KEY = 'snapshot_sync_state';
+
+const REMOVED_PLACE_IDS = new Set([
+  'campanas-del-rosario',
+  'casa-de-te-la-calera',
+  'helados-plaza-sanjose',
+  'casona-piedra-blanca',
+  'parrilla-el-quincho',
+  'astor-pizza-in-te-glia',
+  'buena-vida-resto',
+  'cabanas-sol-sierras',
+]);
+
+interface SnapshotMeta {
+  version: string;
+  exportedAt?: string;
+  placesCount?: number;
+  mediaCount?: number;
+}
+
+let snapshotSyncPromise: Promise<void> | null = null;
+
+function inferImageMimeType(filename: string): string {
+  const lower = filename.toLowerCase();
+  if (lower.endsWith('.webp')) return 'image/webp';
+  if (lower.endsWith('.png')) return 'image/png';
+  if (lower.endsWith('.gif')) return 'image/gif';
+  if (lower.endsWith('.svg')) return 'image/svg+xml';
+  return 'image/jpeg';
+}
 
 function readJsonArrayIfExists<T>(filePath: string): T[] | null {
   try {
@@ -256,17 +292,219 @@ export async function seedDatabaseFromExistingFiles(): Promise<{
   }
 }
 
+export async function markSnapshotVersionSynced(version: string): Promise<void> {
+  if (!version) return;
+  try {
+    const marker = {
+      version,
+      syncedAt: new Date().toISOString(),
+    } as unknown as SiteConfig;
+
+    await db
+      .insert(siteConfigTable)
+      .values({
+        key: SNAPSHOT_SYNC_KEY,
+        config: marker,
+        updatedAt: new Date(),
+      })
+      .onConflictDoUpdate({
+        target: siteConfigTable.key,
+        set: {
+          config: marker,
+          updatedAt: new Date(),
+        },
+      });
+  } catch (error) {
+    console.warn('[POSTGRES] Failed to persist snapshot sync marker:', error);
+  }
+}
+
+async function importBundledUploadsToDatabase(): Promise<number> {
+  const candidateDirs = [
+    path.join(process.cwd(), 'public', 'uploads'),
+    path.join(process.cwd(), 'dist', 'uploads'),
+  ];
+  const seen = new Map<string, string>();
+  for (const dir of candidateDirs) {
+    try {
+      if (!fs.existsSync(dir)) continue;
+      for (const entry of fs.readdirSync(dir)) {
+        const fullPath = path.join(dir, entry);
+        if (!seen.has(entry) && fs.statSync(fullPath).isFile()) {
+          seen.set(entry, fullPath);
+        }
+      }
+    } catch {
+      // Non-fatal
+    }
+  }
+
+  let imported = 0;
+  for (const [filename, fullPath] of seen.entries()) {
+    try {
+      const buffer = fs.readFileSync(fullPath);
+      if (buffer.length === 0) continue;
+      await db
+        .insert(mediaUploadsTable)
+        .values({
+          filename,
+          mimeType: inferImageMimeType(filename),
+          dataBase64: buffer.toString('base64'),
+          sizeBytes: buffer.length,
+          createdAt: new Date(),
+        })
+        .onConflictDoNothing({ target: mediaUploadsTable.filename });
+      imported += 1;
+    } catch (err) {
+      console.warn(`[POSTGRES] Skipped media import for ${filename}:`, err);
+    }
+  }
+  return imported;
+}
+
+function parseSnapshotTimestamp(version?: string): number {
+  if (!version) return 0;
+  const match = String(version).match(/^snapshot_(\d+)$/);
+  return match ? Number(match[1]) : 0;
+}
+
+async function runSnapshotSyncOnce(): Promise<void> {
+  const dataDir = path.join(process.cwd(), 'data');
+  const diskMeta = readJsonObjectIfExists<SnapshotMeta>(path.join(dataDir, 'snapshot_meta.json'));
+  const snapshotMeta: SnapshotMeta | null =
+    diskMeta?.version ? diskMeta : ((bundledSnapshotMeta as SnapshotMeta | undefined) ?? null);
+
+  if (!snapshotMeta?.version) return;
+
+  const existingMarkerRows = await db
+    .select()
+    .from(siteConfigTable)
+    .where(eq(siteConfigTable.key, SNAPSHOT_SYNC_KEY));
+
+  const currentSyncedVersion = (
+    existingMarkerRows[0]?.config as unknown as { version?: string } | undefined
+  )?.version;
+
+  if (
+    currentSyncedVersion === snapshotMeta.version ||
+    (parseSnapshotTimestamp(currentSyncedVersion) > 0 &&
+      parseSnapshotTimestamp(snapshotMeta.version) > 0 &&
+      parseSnapshotTimestamp(currentSyncedVersion) >= parseSnapshotTimestamp(snapshotMeta.version))
+  ) {
+    return;
+  }
+
+  // 1. Import all bundled photos into media_uploads (non-destructive)
+  const importedMediaCount = await importBundledUploadsToDatabase();
+
+  // 2. Sync places: update all snapshot places while preserving custom prod-only places and non-empty DB photos/maps
+  const snapshotPlaces = (
+    readJsonArrayIfExists<Place>(path.join(dataDir, 'places.json')) ||
+    (Array.isArray(bundledPlaces) && bundledPlaces.length > 0
+      ? (bundledPlaces as unknown as Place[])
+      : INITIAL_PLACES)
+  ).filter((p) => p && p.id && !REMOVED_PLACE_IDS.has(p.id));
+
+  const existingDbRows = await db.select().from(placesTable).orderBy(asc(placesTable.sortOrder));
+  const existingDbPlaces = existingDbRows.map(fromPlaceRow);
+  const existingById = new Map(existingDbPlaces.map((p) => [p.id, p]));
+
+  const reconciledSnapshotPlaces = snapshotPlaces.map((sp) => {
+    const dbMatch = existingById.get(sp.id);
+    if (!dbMatch) return sp;
+    const next = { ...sp };
+    if ((!next.image || next.image.trim() === '') && dbMatch.image && dbMatch.image.trim() !== '') {
+      next.image = dbMatch.image;
+      next.gallery =
+        Array.isArray(dbMatch.gallery) && dbMatch.gallery.length > 0
+          ? dbMatch.gallery
+          : [dbMatch.image];
+      next.photoPendingNote = undefined;
+    }
+    if (
+      (!next.googleMapsUrl || next.googleMapsUrl.trim() === '') &&
+      dbMatch.googleMapsUrl &&
+      dbMatch.googleMapsUrl.trim() !== ''
+    ) {
+      next.googleMapsUrl = dbMatch.googleMapsUrl;
+    }
+    return next;
+  });
+
+  const snapshotPlaceIds = new Set(reconciledSnapshotPlaces.map((p) => p.id));
+  const extraProdOnlyPlaces = existingDbPlaces.filter(
+    (p) => p && p.id && !snapshotPlaceIds.has(p.id) && !REMOVED_PLACE_IDS.has(p.id)
+  );
+
+  const mergedPlaces = [...reconciledSnapshotPlaces, ...extraProdOnlyPlaces];
+  await replaceAllPlaces(mergedPlaces);
+
+  // 3. Sync events, audioguides, and site config
+  const snapshotEvents =
+    readJsonArrayIfExists<TouristEvent>(path.join(dataDir, 'events.json')) ||
+    (Array.isArray(bundledEvents) && bundledEvents.length > 0
+      ? (bundledEvents as unknown as TouristEvent[])
+      : INITIAL_EVENTS);
+  await replaceAllEvents(snapshotEvents);
+
+  const snapshotGuides =
+    readJsonArrayIfExists<Audioguide>(path.join(dataDir, 'audioguides.json')) ||
+    (Array.isArray(bundledAudioguides) && bundledAudioguides.length > 0
+      ? (bundledAudioguides as unknown as Audioguide[])
+      : INITIAL_AUDIOGUIDES);
+  await replaceAllAudioguides(snapshotGuides);
+
+  const snapshotConfig =
+    readJsonObjectIfExists<SiteConfig>(path.join(dataDir, 'site_config.json')) ||
+    (bundledSiteConfig as unknown as SiteConfig) ||
+    DEFAULT_SITE_CONFIG;
+
+  const existingDefaultConfigRows = await db
+    .select()
+    .from(siteConfigTable)
+    .where(eq(siteConfigTable.key, 'default'));
+  const existingUpdatedMs = existingDefaultConfigRows[0]?.config?.updatedAt
+    ? Date.parse(existingDefaultConfigRows[0].config.updatedAt)
+    : 0;
+  const snapshotUpdatedMs = snapshotConfig?.updatedAt ? Date.parse(snapshotConfig.updatedAt) : 0;
+
+  if (existingDefaultConfigRows.length === 0 || snapshotUpdatedMs >= existingUpdatedMs) {
+    await saveSiteConfig(snapshotConfig);
+  }
+
+  // 4. Record synced version so this snapshot only applies once per environment
+  await markSnapshotVersionSynced(snapshotMeta.version);
+
+  console.log(
+    `[POSTGRES] Applied snapshot ${snapshotMeta.version} (${mergedPlaces.length} places, ${importedMediaCount} media files)`
+  );
+}
+
+export async function syncSnapshotToDatabaseIfNeeded(): Promise<void> {
+  if (!snapshotSyncPromise) {
+    snapshotSyncPromise = runSnapshotSyncOnce().catch((error) => {
+      snapshotSyncPromise = null;
+      console.warn('[POSTGRES] Snapshot sync skipped/deferred:', error);
+    });
+  }
+  await snapshotSyncPromise;
+}
+
 export async function getAllPlacesWithMeta(): Promise<{
   places: Place[];
   revisionTimestamp: number;
 }> {
   try {
+    await syncSnapshotToDatabaseIfNeeded();
     let rows = await db.select().from(placesTable).orderBy(asc(placesTable.sortOrder));
 
     if (rows.length === 0) {
       const dataDir = path.join(process.cwd(), 'data');
       const initialPlaces =
-        readJsonArrayIfExists<Place>(path.join(dataDir, 'places.json')) || INITIAL_PLACES;
+        readJsonArrayIfExists<Place>(path.join(dataDir, 'places.json')) ||
+        (Array.isArray(bundledPlaces) && bundledPlaces.length > 0
+          ? (bundledPlaces as unknown as Place[])
+          : INITIAL_PLACES);
       await replaceAllPlaces(initialPlaces);
       rows = await db.select().from(placesTable).orderBy(asc(placesTable.sortOrder));
     }
@@ -322,12 +560,16 @@ export async function getAllEventsWithMeta(): Promise<{
   revisionTimestamp: number;
 }> {
   try {
+    await syncSnapshotToDatabaseIfNeeded();
     let rows = await db.select().from(eventsTable).orderBy(asc(eventsTable.sortOrder));
 
     if (rows.length === 0) {
       const dataDir = path.join(process.cwd(), 'data');
       const seedEvents =
-        readJsonArrayIfExists<TouristEvent>(path.join(dataDir, 'events.json')) || INITIAL_EVENTS;
+        readJsonArrayIfExists<TouristEvent>(path.join(dataDir, 'events.json')) ||
+        (Array.isArray(bundledEvents) && bundledEvents.length > 0
+          ? (bundledEvents as unknown as TouristEvent[])
+          : INITIAL_EVENTS);
       await replaceAllEvents(seedEvents);
       rows = await db.select().from(eventsTable).orderBy(asc(eventsTable.sortOrder));
     }
@@ -383,6 +625,7 @@ export async function getAllAudioguidesWithMeta(): Promise<{
   revisionTimestamp: number;
 }> {
   try {
+    await syncSnapshotToDatabaseIfNeeded();
     let rows = await db
       .select()
       .from(audioguidesTable)
@@ -392,7 +635,9 @@ export async function getAllAudioguidesWithMeta(): Promise<{
       const dataDir = path.join(process.cwd(), 'data');
       const seedGuides =
         readJsonArrayIfExists<Audioguide>(path.join(dataDir, 'audioguides.json')) ||
-        INITIAL_AUDIOGUIDES;
+        (Array.isArray(bundledAudioguides) && bundledAudioguides.length > 0
+          ? (bundledAudioguides as unknown as Audioguide[])
+          : INITIAL_AUDIOGUIDES);
       await replaceAllAudioguides(seedGuides);
       rows = await db
         .select()
@@ -451,6 +696,7 @@ export async function getSiteConfigWithMeta(): Promise<{
   revisionTimestamp: number;
 }> {
   try {
+    await syncSnapshotToDatabaseIfNeeded();
     const rows = await db
       .select()
       .from(siteConfigTable)
@@ -458,9 +704,9 @@ export async function getSiteConfigWithMeta(): Promise<{
 
     if (rows.length === 0) {
       const dataDir = path.join(process.cwd(), 'data');
-      const seedConfig = readJsonObjectIfExists<SiteConfig>(
-        path.join(dataDir, 'site_config.json')
-      );
+      const seedConfig =
+        readJsonObjectIfExists<SiteConfig>(path.join(dataDir, 'site_config.json')) ||
+        (bundledSiteConfig as unknown as SiteConfig);
       if (seedConfig) {
         await saveSiteConfig(seedConfig);
         return { config: seedConfig, revisionTimestamp: Date.now() };

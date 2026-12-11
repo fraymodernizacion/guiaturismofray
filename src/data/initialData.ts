@@ -178,7 +178,7 @@ export const INITIAL_PLACES: Place[] = [
         'Caminata serrana de montaña. No es un paseo urbano.',
         'Llevar gorro o sombrero de ala ancha, protector solar y bastón de apoyo si se requiere.',
         'No ascender con pronóstico de lluvias o tormentas eléctricas.',
-        'Avisar en la Secretaría de Turismo o a conocidos antes de iniciar el ascenso.'
+        'Avisar a conocidos o familiares antes de iniciar el ascenso.'
       ]
     }
   },
@@ -519,8 +519,8 @@ export const INITIAL_PLACES: Place[] = [
       '/images/casa-natal-esquiu.webp',
     ],
     openingHours: 'Mar a Dom: 08:30 a 13:00 y 16:30 a 20:30 hs. Lunes cerrado.',
-    phone: '383-4693224',
-    whatsapp: '5493834491020',
+    phone: '+54 9 3834 78-2725',
+    whatsapp: '5493834782725',
     instagram: 'turismofray',
     tags: ['Abierto ahora', 'Accesible', 'Con niños', 'Patrimonio Esquiú', 'Económico', 'Estacionamiento'],
     services: ['Visitas guiadas gratuitas', 'Audioguía interactiva', 'Baños adaptados', 'Venta de recuerdos'],
@@ -815,26 +815,6 @@ export const INITIAL_PLACES: Place[] = [
     featured: true,
   },
   {
-    id: 'cabanas-sol-sierras',
-    name: 'Cabañas Sol y Sierras',
-    category: 'dormir',
-    shortDescription: 'Complejo serrano con parque arbolado, piscina cercada, juegos infantiles y parrillas.',
-    description: 'Emplazadas al pie de las sierras en un ambiente silencioso y seguro. Cabañas de 2 a 6 personas totalmente equipadas con vajilla, microondas, Smart TV, Wi-Fi de alta velocidad y cochera cubierta.',
-    address: 'La Falda de San Antonio s/n',
-    locality: 'La Falda de San Antonio',
-    lat: -28.4190,
-    lng: -65.7250,
-    image: '',
-    gallery: [],
-    openingHours: 'Recepción permanente. Reserva previa requerida.',
-    phone: '+54 383 4339988',
-    whatsapp: '5493834339988',
-    instagram: 'cabanas_solysierras_fme',
-    tags: ['Abierto ahora', 'Piscina', 'Vista a las sierras', 'Pet friendly', 'Con niños', 'Estacionamiento', 'Wi-Fi'],
-    services: ['Pileta con cerco perimetral', 'Ropa blanca incluida', 'Asador individual', 'Parque de 3000 m2'],
-    priceLevel: '$$',
-  },
-  {
     id: 'sendero-gracian',
     name: 'Subida al Gracián',
     category: 'actividades',
@@ -860,6 +840,28 @@ export const INITIAL_PLACES: Place[] = [
     validationNote: 'Confirmar nombre del sendero, inicio, recorrido, desnivel, dificultad, permisos, guía local y estado de accesos.',
     safetyWarning: 'Actividad de montaña; consultar condiciones meteorológicas y orientación local. No prometer acceso libre ni señalar sendero exacto.',
     sourceGuide: 'Visita Fray · Catálogo Qué visitar (2026)',
+    trekkingInfo: {
+      difficulty: 'Exigente',
+      durationHours: '3,5 a 4,5 horas (ida y vuelta)',
+      distanceKm: 6.5,
+      elevationGain: '+680 m de desnivel',
+      waterRecommended: 'Mínimo 2 a 2,5 litros de agua por persona y frutas o frutos secos para reponer energía',
+      footwearRecommended: 'Calzado de trekking o montaña con suela de agarre; muy recomendable llevar bastones para el descenso',
+      bestTimeToVisit: 'Mañana temprano (06:30 a 09:30 hs)',
+      environmentalCare: [
+        'Ambiente Serrano Protegido: Regresar con absolutamente todos los residuos generados.',
+        'Prohibición total de encender fuego en toda la Sierra de Gracián.',
+        'Permanecer siempre sobre la huella principal para evitar erosión y desprendimientos.',
+        'Respetar la flora serrana, los pastizales de altura y la fauna autóctona.'
+      ],
+      safetyWarnings: [
+        'Ascenso de montaña exigente con pendiente sostenida en zigzag y tramos pedregosos.',
+        'Llevar gorra, protector solar, abrigo cortaviento para la cumbre y celular con batería completa.',
+        'No ascender con pronóstico de lluvias, neblina cerrada, viento fuerte o tormentas eléctricas.',
+        'Avisar a conocidos o familiares antes de iniciar el ascenso e ir preferentemente con guía local o acompañante con experiencia.'
+      ],
+      requiresGuide: true
+    }
   },
   {
     id: 'monumento-esquiu',
@@ -905,8 +907,8 @@ export const INITIAL_PLACES: Place[] = [
     image: '',
     gallery: [],
     openingHours: 'Lunes a domingo de 09:00 a 13:00 y de 16:00 a 20:00 hs.',
-    phone: '3834-693224',
-    whatsapp: '5493834693224',
+    phone: '+54 9 3834 78-2725',
+    whatsapp: '5493834782725',
     tags: ['Al aire libre', 'Con niños', 'Económico', 'Estacionamiento', 'Vista a las sierras'],
     services: ['Alquiler por hora/turno', 'Cascos de protección', 'Recomendación de circuitos seguros'],
     priceLevel: '$',
@@ -1957,17 +1959,18 @@ export const INITIAL_AUDIOGUIDES: Audioguide[] = [
     placeId: 'casa-natal-esquiu',
     title: 'Casa Natal del Beato Fray Mamerto Esquiú',
     subtitle: 'El hogar de adobe donde nació la voz de la Constitución Nacional',
-    duration: '3:40 min',
-    audioSeconds: 220,
+    duration: '0:55 min',
+    audioSeconds: 55,
+    audioUrl: '/assets/aistudio/1124__1__1__0772d55b.MP3',
     coverImage: '/images/casa-natal-esquiu.webp',
-    shortSummary: 'Descubrí la humilde casa de adobe donde creció el fraile franciscano que pacificó a la República Argentina en 1853.',
-    narrativeText: `Bienvenido a la Casa Natal de Fray Mamerto de la Ascensión Esquiú, declarada Monumento Histórico Nacional. Estás parado frente a una de las construcciones de adobe y caña más significativas de la historia argentina. Aquí, en este valle de Piedra Blanca, un 11 de mayo de 1826 nació un niño frágil que marcaría el destino de la patria.
+    shortSummary: 'Descubrí la humilde casa de adobe donde nació Fray Mamerto Esquiú el 11 de mayo de 1826, orador de la Constitución Nacional.',
+    narrativeText: `Estás frente a la humilde casa donde, el 11 de mayo de 1826, nació Fray Mamerto Esquiú. Observá sus paredes de adobe y la sencillez de sus habitaciones. Aquí transcurrieron los primeros años de quien dedicaría su vida a la fe, al servicio de los demás y a la búsqueda de la paz y la unidad de los argentinos.
 
-Su madre, María de las Nieves Medina, vistió a su hijo con el sayal franciscano en cumplimiento de una promesa por su salud. Mamerto creció entre estos muros de tierra cruda, aprendiendo las primeras letras y forjando una profunda devoción. 
+Su histórico Sermón de la Constitución, pronunciado en 1853, lo convirtió en una figura fundamental de nuestra historia nacional.
 
-Años más tarde, el 9 de julio de 1853 en la Iglesia Matriz de Catamarca, pronunció su célebre Sermón de la Constitución, donde exhortó al pueblo a acatar la Carta Magna para sellar la unión nacional: "¡Obedeced señores! Sin sumisión a la ley, la patria es imposible".
+Declarada Monumento Histórico Nacional en 1935, esta vivienda conserva la memoria del religioso franciscano que, el 4 de septiembre de 2021, fue proclamado Beato.
 
-Observa el templete de hierro y vidrio que resguarda la vivienda original para protegerla de la erosión del tiempo, y admira los telares y elementos de labranza originales de la época colonial.`,
+Hoy, recorrer su casa natal es encontrarse con sus raíces, su humildad y un legado de fe que permanece vivo en el corazón de los catamarqueños.`,
     historicalFacts: [
       'Monumento Histórico Nacional desde 1935.',
       'Construida enteramente con adobes amasados con paja y barro local.',
@@ -2002,19 +2005,26 @@ Durante los meses estivales, el dique se convierte en el corazón del turismo ac
   {
     id: 'audio-iglesia-sanjose',
     placeId: 'iglesia-san-jose',
-    title: 'Iglesia de San José de Piedra Blanca',
-    subtitle: 'Monumento Nacional de 1780 y testigo de la devoción vallista',
-    duration: '2:55 min',
-    audioSeconds: 175,
+    title: 'Iglesia Parroquial de San José de Piedra Blanca',
+    subtitle: 'Monumento Histórico Nacional y sede de la beatificación del Beato Esquiú',
+    duration: '0:58 min',
+    audioSeconds: 58,
+    audioUrl: '/assets/aistudio/Iglesia_San_Jose_9a2448d7.MP3',
     coverImage: '/images/iglesia-san-jose.webp',
-    shortSummary: 'El templo más antiguo del departamento, con su pila bautismal histórica y retablo colonial.',
-    narrativeText: `Frente a la apacible plaza principal de San José de Piedra Blanca se alza este templo erigido hacia 1780. Sus robustas paredes de adobe de más de un metro de espesor han resistido más de dos siglos de historia.
+    shortSummary: 'Descubrí el histórico templo de Piedra Blanca que resguarda el púlpito del Sermón de la Constitución de 1853.',
+    narrativeText: `Estás frente a la histórica Iglesia Parroquial de San José de Piedra Blanca, un lugar donde la fe y la historia argentina se encuentran.
 
-Al ingresar, el silencio y la frescura del templo te transportan a los tiempos coloniales. A la izquierda se conserva la pila bautismal de piedra labrada donde el párroco local bautizó al pequeño Mamerto Esquiú el 15 de mayo de 1826. El retablo mayor dorado y las imágenes imagineras cuzqueñas son piezas invaluables del patrimonio sacro del norte argentino.`,
+Su construcción comenzó durante las primeras décadas del siglo XIX y fue finalizada casi 50 años después, utilizando materiales de la antigua Iglesia Matriz de Catamarca.
+
+En su interior se conserva un verdadero tesoro histórico: el púlpito desde el cual Fray Mamerto Esquiú pronunció su célebre Sermón de la Constitución el 9 de julio de 1853.
+
+Declarado Monumento Histórico Nacional en 1979, este templo fue también protagonista de un acontecimiento inolvidable: la ceremonia de beatificación de Fray Mamerto Esquiú el 4 de septiembre de 2021.
+
+Hoy, sus muros guardan siglos de historia, oración y devoción, siendo un símbolo de la identidad y la profunda fe de nuestro pueblo.`,
     historicalFacts: [
-      'Declarada Monumento Histórico Nacional en 1941.',
-      'Conserva el libro parroquial con el acta original de bautismo del Beato Esquiú.',
-      'Campanas forjadas con aleaciones de bronce y plata donadas por los vecinos coloniales.'
+      'Conserva en su interior el púlpito original desde donde Fray Mamerto Esquiú pronunció el Sermón de la Constitución (9 de julio de 1853).',
+      'Declarada Monumento Histórico Nacional en 1979.',
+      'Fue escenario de la ceremonia de beatificación de Fray Mamerto Esquiú el 4 de septiembre de 2021.'
     ],
     nextPlaceId: 'monumento-esquiu',
     nextPlaceReason: 'Subiendo la colina a 4 minutos podés ascender al Mirador y Monumento del Beato para una vista panorámica.',
@@ -2047,18 +2057,24 @@ Estás en Fray, estás recorriendo la historia argentina.`,
   {
     id: 'audio-monumento',
     placeId: 'monumento-esquiu',
-    title: 'Mirador y Monumento al Beato Esquiú',
-    subtitle: 'El guardián de las sierras y el mejor atardecer de Piedra Blanca',
-    duration: '2:20 min',
-    audioSeconds: 140,
+    title: 'Monumento al Beato Fray Mamerto Esquiú',
+    subtitle: 'Obra monumental en la sierra de Gracián con vista panorámica al Valle Central',
+    duration: '0:51 min',
+    audioSeconds: 51,
+    audioUrl: '/assets/aistudio/Monumento_a_Fray_43f5aaa4.MP3',
     coverImage: '/images/monumento-beato-esquiu.webp',
-    shortSummary: 'Una panorámica inigualable del valle, los campos de olivos y las cumbres del Ambato.',
-    narrativeText: `Ubicado en la cima de la colina de San José, este mirador rinde tributo al prócer y beato catamarqueño. La escultura de bronce se eleva contra el cielo norteño, bendiciendo el valle fértil.
+    shortSummary: 'Inaugurado en 1976 en lo alto de la sierra de Gracián, este monumento de Antonio Emilio Forner domina todo el Valle Central de Catamarca.',
+    narrativeText: `Desde lo alto de esta lomada de la sierra de Gracián, el Monumento a Fray Mamerto Esquiú se eleva sobre el paisaje de su tierra natal.
 
-Desde este punto podés identificar el curso del Río del Valle, los techos coloniales de Piedra Blanca, los olivares de La Falda y, hacia el norte, el camino que conduce hacia el embalse de Las Pirquitas. Al caer la tarde, las montañas se tiñen de tonos violáceos y dorados únicos.`,
+Inaugurada el 12 de diciembre de 1976, esta obra fue realizada por el escultor Antonio Emilio Forner. La imagen del religioso mide 2 metros con 30 centímetros y pesa más de 2.000 kilos; su traslado hasta este lugar representó un verdadero desafío para aquella época.
+
+Detenete un momento, observá la figura del Beato y contemplá la vista panorámica del Valle Central de Catamarca.
+
+Este monumento no solo rinde homenaje al ilustre franciscano, sino también a su legado de humildad, fraternidad, fe y unidad nacional. Un lugar de encuentro, reflexión y profunda conexión con la identidad de nuestro pueblo.`,
     historicalFacts: [
-      'Escultura monumental erigida en tributo a la figura histórica de Fray Mamerto Esquiú.',
-      'Punto panorámico con visión de 360 grados del departamento.'
+      'Inaugurado el 12 de diciembre de 1976, obra del escultor Antonio Emilio Forner.',
+      'La estatua mide 2,30 metros de altura y pesa más de 2.000 kilos.',
+      'Emplazado en una lomada de la sierra de Gracián con vista panorámica del Valle Central de Catamarca.'
     ],
     nextPlaceId: 'paluma-cerveceria',
     nextPlaceReason: 'Para terminar el día en Piedra Blanca, podés disfrutar de Paluma Cervecería.',
@@ -2348,11 +2364,23 @@ export const USEFUL_INFO_DATA = {
     { name: 'Línea 204 (Catamarca - Las Pirquitas por RP 1)', frequency: 'Cada 45 minutos', detail: 'Recorrido directo hacia el Embalse Las Pirquitas, Villa Las Pirquitas y Camping.' },
   ],
   pharmacies: [
-    { name: 'Farmacia San José (Turno Farmacéutico)', address: 'Av. Vicente Saadi 210, Piedra Blanca', phone: '383 4491234' },
-    { name: 'Farmacia Del Valle', address: 'Ruta 41 esq. San Martín, San Antonio', phone: '383 4492345' },
+    {
+      name: 'Farmacia Minerva (Suc. Fray Mamerto Esquiú)',
+      address: 'Av. La Callecita esq. Nicolás Avellaneda, Piedra Blanca',
+      phone: '383 4757337',
+      hours: 'Lun a Sáb 08:00–13:30 y 17:30–21:30 hs',
+      googleMapsUrl: 'https://maps.app.goo.gl/LxKLpgU9DkbQyr518',
+    },
+    {
+      name: 'Farmacia Piedra Blanca',
+      address: 'Av. La Callecita s/n, Piedra Blanca',
+      phone: '383 4498267',
+      hours: 'Lun a Vie 08:30–20:30 · Sáb 08:30–16:00 hs',
+      googleMapsUrl: 'https://www.google.com/maps/search/?api=1&query=Farmacia+Piedra+Blanca+Av+La+Callecita+Fray+Mamerto+Esquiu+Catamarca',
+    },
   ],
   officialContacts: {
-    whatsappTurismo: '5493834491020',
+    whatsappTurismo: '5493834782725',
     instagram: 'fray_municipalidad',
     facebook: 'FrayMamertoEsquiuMunicipalidad',
     web: 'https://fraymamertoesquiu.org.ar',

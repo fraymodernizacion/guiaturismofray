@@ -375,7 +375,7 @@ export const TierraDeMilagrosBadge: React.FC<{
           <h3 className="font-display font-black text-lg sm:text-xl text-white tracking-tight leading-tight">
             {emblema.title || 'Fray, Tierra de Milagros'}
           </h3>
-          <p className="text-xs text-slate-300 font-normal mt-1 leading-relaxed max-w-md">
+          <p className="text-xs text-slate-300 font-normal mt-1.5 leading-relaxed max-w-xl whitespace-pre-line">
             {emblema.bodyText}
           </p>
         </div>

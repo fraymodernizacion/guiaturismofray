@@ -6,8 +6,24 @@ let initialVisitInFlight = false;
 const detectDeviceType = (): 'mobile' | 'desktop' => {
   if (typeof window === 'undefined') return 'mobile';
   const ua = typeof navigator !== 'undefined' ? navigator.userAgent || '' : '';
-  const isMobileUa = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(ua);
-  return isMobileUa || window.innerWidth < 768 ? 'mobile' : 'desktop';
+  const isMobileUa =
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|CriOS|FxiOS/i.test(ua);
+  // iOS/iPadOS Safari in "Request Desktop Website" mode sends a Macintosh UA but has touch points & coarse pointer
+  const isTouchApple =
+    /Macintosh|MacIntel/i.test(ua) &&
+    typeof navigator !== 'undefined' &&
+    (navigator.maxTouchPoints || 0) > 1;
+  const isCoarsePointer =
+    typeof window.matchMedia === 'function' &&
+    (window.matchMedia('(pointer: coarse)').matches ||
+      window.matchMedia('(hover: none)').matches);
+  const screenWidth = Math.min(
+    window.screen?.width || 9999,
+    window.innerWidth || 9999
+  );
+  return isMobileUa || isTouchApple || isCoarsePointer || screenWidth < 820
+    ? 'mobile'
+    : 'desktop';
 };
 
 async function postUsageEvent(

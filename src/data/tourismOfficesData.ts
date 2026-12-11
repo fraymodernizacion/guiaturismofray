@@ -41,8 +41,8 @@ export interface WelcomeCarouselConfig {
 
 export const TOURISM_OFFICES_META = {
   categoria: 'Oficinas de Turismo',
-  telefono_compartido: '3834 69-3224',
-  whatsapp_url_compartido: 'https://wa.me/5493834693224',
+  telefono_compartido: '+54 9 3834 78-2725',
+  whatsapp_url_compartido: 'https://wa.me/5493834782725',
 } as const;
 
 export const TOURISM_OFFICES: TourismOffice[] = [
@@ -60,8 +60,8 @@ export const TOURISM_OFFICES: TourismOffice[] = [
         hasta: '20:00',
       },
     ],
-    telefono: '3834 69-3224',
-    whatsapp_url: 'https://wa.me/5493834693224',
+    telefono: '+54 9 3834 78-2725',
+    whatsapp_url: 'https://wa.me/5493834782725',
     google_maps_url: 'https://maps.app.goo.gl/uPSTtDTTPk1Ci1un7',
   },
   {
@@ -85,8 +85,8 @@ export const TOURISM_OFFICES: TourismOffice[] = [
         hasta: '20:00',
       },
     ],
-    telefono: '3834 69-3224',
-    whatsapp_url: 'https://wa.me/5493834693224',
+    telefono: '+54 9 3834 78-2725',
+    whatsapp_url: 'https://wa.me/5493834782725',
     google_maps_url: null,
   },
   {
@@ -110,8 +110,8 @@ export const TOURISM_OFFICES: TourismOffice[] = [
         hasta: '20:00',
       },
     ],
-    telefono: '3834 69-3224',
-    whatsapp_url: 'https://wa.me/5493834693224',
+    telefono: '+54 9 3834 78-2725',
+    whatsapp_url: 'https://wa.me/5493834782725',
     google_maps_url: 'https://maps.app.goo.gl/MW1HUEGpGNuoLMWc7',
   },
 ];

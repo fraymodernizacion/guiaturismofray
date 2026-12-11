@@ -11,6 +11,7 @@ import {
   getAllSiteVisitEvents,
   getMediaUpload,
   getSiteConfigWithMeta,
+  markSnapshotVersionSynced,
   recordSiteVisitEvent,
   replaceAllAudioguides,
   replaceAllEvents,
@@ -96,9 +97,17 @@ async function startServer() {
     next();
   });
 
+  const distUploadsDir = path.join(process.cwd(), 'dist', 'uploads');
   app.use(
     '/uploads',
     express.static(uploadsDir, {
+      maxAge: '365d',
+      immutable: true,
+    })
+  );
+  app.use(
+    '/uploads',
+    express.static(distUploadsDir, {
       maxAge: '365d',
       immutable: true,
     })
@@ -112,6 +121,11 @@ async function startServer() {
     if (fs.existsSync(diskPath)) {
       res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
       return res.sendFile(diskPath);
+    }
+    const distDiskPath = path.join(distUploadsDir, safeFilename);
+    if (fs.existsSync(distDiskPath)) {
+      res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      return res.sendFile(distDiskPath);
     }
     if (isPostgresConfigured()) {
       try {
@@ -171,7 +185,7 @@ async function startServer() {
   const persistRevisionDurable = (
     kind: RevisionKind,
     payload: unknown
-  ): { timestamp: number; filename: string } => {
+  ): { timestamp: number; filename: string; snapshotVersion: string } => {
     const timestamp = Date.now();
     revisionSeq += 1;
     const filename = `${kind}_${timestamp}_${String(revisionSeq).padStart(4, '0')}.json`;
@@ -183,7 +197,24 @@ async function startServer() {
     // 2. Mirror to baseline data/<kind>.json for exports and builds
     writeJsonAtomic(path.join(dataDir, `${kind}.json`), payload);
 
-    return { timestamp, filename };
+    // 3. Bump snapshot_meta.json so future Republishes automatically sync this edit
+    const snapshotVersion = `snapshot_${timestamp}`;
+    try {
+      const existingMeta = readJsonSafe<Record<string, any>>(path.join(dataDir, 'snapshot_meta.json')) || {};
+      const nextMeta: Record<string, any> = {
+        ...existingMeta,
+        version: snapshotVersion,
+        exportedAt: new Date(timestamp).toISOString(),
+      };
+      if (kind === 'places' && Array.isArray(payload)) {
+        nextMeta.placesCount = payload.length;
+      }
+      writeJsonAtomic(path.join(dataDir, 'snapshot_meta.json'), nextMeta);
+    } catch {
+      // Non-fatal
+    }
+
+    return { timestamp, filename, snapshotVersion };
   };
 
   const readLatestRevision = <T,>(
@@ -440,8 +471,18 @@ async function startServer() {
       if (isPostgresConfigured()) {
         await saveSiteConfig(config);
       }
-      const rev = persistRevisionDurable('site_config', config);
-      return res.json({ success: true, revisionTimestamp: rev.timestamp });
+      let revTimestamp = Date.now();
+      try {
+        const rev = persistRevisionDurable('site_config', config);
+        revTimestamp = rev.timestamp;
+        if (isPostgresConfigured()) {
+          await markSnapshotVersionSynced(rev.snapshotVersion);
+        }
+      } catch (fsErr) {
+        if (!isPostgresConfigured()) throw fsErr;
+        console.warn('[STORAGE] Disk snapshot mirror skipped (saved in PostgreSQL):', fsErr);
+      }
+      return res.json({ success: true, revisionTimestamp: revTimestamp });
     } catch (err: any) {
       console.error('[DATABASE ERROR] Failed to save site config:', err);
       return res.status(500).json({ error: 'Error al guardar la configuración del sitio' });
@@ -483,8 +524,18 @@ async function startServer() {
       if (isPostgresConfigured()) {
         await replaceAllEvents(events);
       }
-      const rev = persistRevisionDurable('events', events);
-      return res.json({ success: true, count: events.length, revisionTimestamp: rev.timestamp });
+      let revTimestamp = Date.now();
+      try {
+        const rev = persistRevisionDurable('events', events);
+        revTimestamp = rev.timestamp;
+        if (isPostgresConfigured()) {
+          await markSnapshotVersionSynced(rev.snapshotVersion);
+        }
+      } catch (fsErr) {
+        if (!isPostgresConfigured()) throw fsErr;
+        console.warn('[STORAGE] Disk snapshot mirror skipped (saved in PostgreSQL):', fsErr);
+      }
+      return res.json({ success: true, count: events.length, revisionTimestamp: revTimestamp });
     } catch (err: any) {
       console.error('[DATABASE ERROR] Failed to save events:', err);
       return res.status(500).json({ error: 'Error al guardar los eventos' });
@@ -526,8 +577,18 @@ async function startServer() {
       if (isPostgresConfigured()) {
         await replaceAllAudioguides(audioguides);
       }
-      const rev = persistRevisionDurable('audioguides', audioguides);
-      return res.json({ success: true, count: audioguides.length, revisionTimestamp: rev.timestamp });
+      let revTimestamp = Date.now();
+      try {
+        const rev = persistRevisionDurable('audioguides', audioguides);
+        revTimestamp = rev.timestamp;
+        if (isPostgresConfigured()) {
+          await markSnapshotVersionSynced(rev.snapshotVersion);
+        }
+      } catch (fsErr) {
+        if (!isPostgresConfigured()) throw fsErr;
+        console.warn('[STORAGE] Disk snapshot mirror skipped (saved in PostgreSQL):', fsErr);
+      }
+      return res.json({ success: true, count: audioguides.length, revisionTimestamp: revTimestamp });
     } catch (err: any) {
       console.error('[DATABASE ERROR] Failed to save audioguides:', err);
       return res.status(500).json({ error: 'Error al guardar las audioguías' });
@@ -542,6 +603,7 @@ async function startServer() {
     'parrilla-el-quincho',
     'astor-pizza-in-te-glia',
     'buena-vida-resto',
+    'cabanas-sol-sierras',
   ]);
   const filterRemovedPlaces = (list: any[]) =>
     list.filter((p) => p && !removedPlaceIds.has(p.id));
@@ -624,12 +686,22 @@ async function startServer() {
       if (isPostgresConfigured()) {
         await replaceAllPlaces(sanitizedPlaces);
       }
-      const rev = persistRevisionDurable('places', sanitizedPlaces);
+      let revTimestamp = Date.now();
+      try {
+        const rev = persistRevisionDurable('places', sanitizedPlaces);
+        revTimestamp = rev.timestamp;
+        if (isPostgresConfigured()) {
+          await markSnapshotVersionSynced(rev.snapshotVersion);
+        }
+      } catch (fsErr) {
+        if (!isPostgresConfigured()) throw fsErr;
+        console.warn('[STORAGE] Disk snapshot mirror skipped (saved in PostgreSQL):', fsErr);
+      }
 
       return res.json({
         success: true,
         count: sanitizedPlaces.length,
-        revisionTimestamp: rev.timestamp,
+        revisionTimestamp: revTimestamp,
       });
     } catch (err: any) {
       console.error('[DATABASE ERROR] Failed to save places:', err);
@@ -991,7 +1063,12 @@ async function startServer() {
       }
 
       const rawDevice = req.body?.device;
-      const device: 'mobile' | 'desktop' = rawDevice === 'desktop' ? 'desktop' : 'mobile';
+      const reqUa = typeof req.headers['user-agent'] === 'string' ? req.headers['user-agent'] : '';
+      const isMobileHeader =
+        req.headers['sec-ch-ua-mobile'] === '?1' ||
+        /Android|iPhone|iPad|iPod|Mobile|CriOS|FxiOS/i.test(reqUa);
+      const device: 'mobile' | 'desktop' =
+        rawDevice === 'mobile' || isMobileHeader ? 'mobile' : 'desktop';
 
       let target: string | undefined;
       if (typeof req.body?.target === 'string' && req.body.target.trim()) {

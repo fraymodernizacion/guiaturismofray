@@ -161,6 +161,7 @@ const HARD_REMOVED_PLACE_IDS = new Set([
   'parrilla-el-quincho',
   'astor-pizza-in-te-glia',
   'buena-vida-resto',
+  'cabanas-sol-sierras',
 ]);
 
 const safeLocalStorageSet = (key: string, value: unknown): void => {
@@ -544,18 +545,6 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const watchIdRef = useRef<number | null>(null);
   const watchTimerRef = useRef<NodeJS.Timeout | null>(null);
   const bestReadingRef = useRef<{ lat: number; lng: number; accuracy: number; timestamp: number } | null>(null);
-
-  // Initial check on app mount: check if first time visitor to show the Location Welcome modal
-  useEffect(() => {
-    try {
-      const hasSeenPrompt = localStorage.getItem(STORAGE_KEYS.LOCATION_PROMPT_SEEN);
-      if (!hasSeenPrompt) {
-        setIsLocationPromptModalOpen(true);
-      }
-    } catch {
-      // Ignore storage errors
-    }
-  }, []);
 
   // Low-level clean execution of navigator.geolocation
   const executeGeolocationRequest = useCallback(() => {
@@ -963,7 +952,7 @@ export const DataProvider: React.FC<{ children: React.ReactNode }> = ({ children
             let recoveredFromLocal = false;
 
             const rescueLocalFields = (serverMerged: Place, localCandidate?: Place): Place => {
-              if (!localCandidate) return serverMerged;
+              if (!isAdminLocal || !localCandidate) return serverMerged;
 
               // If this browser saved edits strictly after the server's latest revision, local wins
               if (localPlacesTs > serverPlacesTs && isAdminLocal) {

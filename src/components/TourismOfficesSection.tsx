@@ -31,7 +31,8 @@ const formatScheduleHours = (entry: OfficeScheduleEntry): string => {
 
 const getCleanPhoneHref = (phone: string): string => {
   const digits = phone.replace(/\D/g, '');
-  return `tel:${digits}`;
+  const prefix = phone.trim().startsWith('+') ? '+' : '';
+  return `tel:${prefix}${digits}`;
 };
 
 export const TourismOfficesSection: React.FC = () => {

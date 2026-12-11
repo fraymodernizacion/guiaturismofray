@@ -11,11 +11,11 @@ import {
 } from 'lucide-react';
 import { useData } from '../context/DataContext';
 import { USEFUL_INFO_DATA } from '../data/initialData';
-import { getWhatsAppUrl } from '../utils/geoUtils';
+import { TOURISM_OFFICES_META } from '../data/tourismOfficesData';
 import { FrayIsotype, TierraDeMilagrosBadge } from './BrandLogos';
 
 export const UsefulInfoModal: React.FC = () => {
-  const { isUsefulInfoModalOpen, setIsUsefulInfoModalOpen } = useData();
+  const { isUsefulInfoModalOpen, setIsUsefulInfoModalOpen, siteConfig } = useData();
 
   if (!isUsefulInfoModalOpen) return null;
 
@@ -23,13 +23,17 @@ export const UsefulInfoModal: React.FC = () => {
     window.open(`tel:${phone.replace(/\D/g, '')}`, '_self');
   };
 
-  const handleWhatsAppTurismo = () => {
-    const url = getWhatsAppUrl(
-      USEFUL_INFO_DATA.officialContacts.whatsappTurismo,
-      '¡Hola! Me comunico desde la app Fray Turismo. Quería hacer una consulta turística.'
-    );
-    window.open(url, '_blank', 'noopener,noreferrer');
-  };
+  const tourismPhoneDisplay =
+    siteConfig?.tourismOffices?.sharedPhone || TOURISM_OFFICES_META.telefono_compartido;
+  const tourismDigits = tourismPhoneDisplay.replace(/\D/g, '');
+  const tourismWaBase =
+    tourismDigits.length >= 10
+      ? `https://wa.me/${tourismDigits.startsWith('54') ? tourismDigits : `549${tourismDigits}`}`
+      : TOURISM_OFFICES_META.whatsapp_url_compartido;
+
+  const tourismWhatsAppHref = `${tourismWaBase}?text=${encodeURIComponent(
+    '¡Hola! Me comunico desde la app Fray Turismo. Quería hacer una consulta turística.'
+  )}`;
 
   return (
     <div
@@ -79,17 +83,19 @@ export const UsefulInfoModal: React.FC = () => {
                   Centro de Atención Turística FME
                 </h4>
                 <p className="text-[11px] text-blue-700 font-medium truncate">
-                  Asistencia en vivo para visitantes por WhatsApp
+                  WhatsApp Oficinas de Turismo · {tourismPhoneDisplay}
                 </p>
               </div>
             </div>
 
-            <button
-              onClick={handleWhatsAppTurismo}
+            <a
+              href={tourismWhatsAppHref}
+              target="_blank"
+              rel="noopener noreferrer"
               className="py-2 px-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shrink-0 transition shadow-xs active:scale-95"
             >
               Chatear
-            </button>
+            </a>
           </div>
 
           {/* Emergencias Médicas y Seguridad - Provincia de Catamarca */}
@@ -124,34 +130,6 @@ export const UsefulInfoModal: React.FC = () => {
                     <PhoneCall className="w-3.5 h-3.5" />
                     <span>{item.phone}</span>
                   </a>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Puntos de Información Turística */}
-          <div>
-            <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
-              <MapPin className="w-4 h-4 text-blue-600" />
-              <span>Puestos de informes presenciales</span>
-            </h4>
-
-            <div className="space-y-2">
-              {USEFUL_INFO_DATA.touristOffices.map((office, idx) => (
-                <div
-                  key={idx}
-                  className="bg-blue-50/50 border border-blue-200/80 p-3.5 rounded-2xl space-y-1"
-                >
-                  <h5 className="font-bold text-xs sm:text-sm text-slate-900">
-                    {office.title}
-                  </h5>
-                  <p className="text-xs text-slate-600 font-medium">
-                    📍 {office.address}
-                  </p>
-                  <p className="text-[11px] text-blue-800 font-bold flex items-center gap-1">
-                    <Clock className="w-3 h-3 text-blue-600" />
-                    {office.hours}
-                  </p>
                 </div>
               ))}
             </div>
@@ -197,23 +175,43 @@ export const UsefulInfoModal: React.FC = () => {
               {USEFUL_INFO_DATA.pharmacies.map((pharmacy, idx) => (
                 <div
                   key={idx}
-                  className="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl flex items-center justify-between"
+                  className="bg-slate-50 border border-slate-200 p-3.5 rounded-2xl flex items-center justify-between gap-3"
                 >
-                  <div>
+                  <div className="min-w-0">
                     <h5 className="font-bold text-xs text-slate-900">
                       {pharmacy.name}
                     </h5>
                     <p className="text-[11px] text-slate-500 font-medium">
                       📍 {pharmacy.address}
                     </p>
+                    {pharmacy.hours && (
+                      <p className="text-[11px] text-emerald-700 font-semibold flex items-center gap-1 mt-0.5">
+                        <Clock className="w-3 h-3 shrink-0" />
+                        <span>{pharmacy.hours}</span>
+                      </p>
+                    )}
                   </div>
-                  <button
-                    onClick={() => handleCall(pharmacy.phone)}
-                    className="py-1.5 px-3 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold flex items-center gap-1"
-                  >
-                    <PhoneCall className="w-3 h-3" />
-                    <span>Llamar</span>
-                  </button>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {pharmacy.googleMapsUrl && (
+                      <a
+                        href={pharmacy.googleMapsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="py-1.5 px-2.5 bg-emerald-100 hover:bg-emerald-200 text-emerald-900 rounded-xl text-xs font-bold flex items-center gap-1 transition"
+                        title="Abrir ubicación en Google Maps"
+                      >
+                        <MapPin className="w-3 h-3" />
+                        <span>Maps</span>
+                      </a>
+                    )}
+                    <button
+                      onClick={() => handleCall(pharmacy.phone)}
+                      className="py-1.5 px-3 bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-xl text-xs font-bold flex items-center gap-1 transition"
+                    >
+                      <PhoneCall className="w-3 h-3" />
+                      <span>Llamar</span>
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>

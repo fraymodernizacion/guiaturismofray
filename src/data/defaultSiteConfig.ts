@@ -216,7 +216,8 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
     badge: 'Identidad Territorial',
     title: 'Conocé Fray Mamerto Esquiú',
     subtitle: 'El departamento donde confluyen la fe, la geografía y la historia grande de Catamarca',
-    leadParagraph: 'Fray Mamerto Esquiú combina valles fértiles, aire puro serrano, la serenidad del Río del Valle y una rica historia colonial donde nació el prócer de la Constitución.',
+    leadParagraph:
+      'En el corazón del Valle Central de Catamarca, Fray Mamerto Esquiú te invita a descubrir un territorio lleno de historia, tradiciones y paisajes naturales.\n\nEntre serranías, caminos históricos, pueblos y valles fértiles, se encuentra la tierra natal del Beato Fray Mamerto Esquiú, protagonista de la historia constitucional argentina.\n\nEl Río del Valle, la Sierra de Gracián y el emblemático Dique Las Pirquitas forman parte de un entorno privilegiado para disfrutar de la naturaleza, el turismo religioso, las actividades al aire libre y la gastronomía local.\n\nCada localidad conserva su propia identidad, sus costumbres y la calidez de su gente, haciendo de Fray un destino ideal para recorrer, descansar y vivir nuevas experiencias.\n\nDescubrí Fray, un lugar que tiene mucho para contar y mucho más para disfrutar.',
     pillars: [
       {
         id: 'naturaleza',
@@ -295,18 +296,18 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
         placeId: 'casa-natal-esquiu',
         order: 1,
         distanceFromPrevious: '',
-        tip: 'Recorré el templete y observá el crucifijo original y los muros de adobe de 1826.',
+        tip: 'Recorré el templete y observá el crucifijo original y los muros de adobe.',
       },
       {
         placeId: 'iglesia-san-jose',
         order: 2,
-        distanceFromPrevious: '800 m desde la Casa Natal',
+        distanceFromPrevious: '100 m desde Casa Natal',
         tip: 'Observá la pila bautismal de piedra tallada y el retablo de madera dorada.',
       },
       {
         placeId: 'monumento-esquiu',
         order: 3,
-        distanceFromPrevious: '1.2 km desde la Iglesia de San José',
+        distanceFromPrevious: '150 m desde Casa Natal',
         tip: 'Subí las escalinatas al mirador para una vista panorámica de todo el valle.',
       },
     ],
@@ -314,7 +315,8 @@ export const DEFAULT_SITE_CONFIG: SiteConfig = {
   emblemaFe: {
     badge: 'Patrimonio & Fe',
     title: 'Fray, Tierra de Milagros',
-    bodyText: 'Cuna del Beato Fray Mamerto Esquiú. Recorré los templos históricos, museos y el circuito de fe en el corazón de Catamarca.',
+    bodyText:
+      'Cuna del Beato Fray Mamerto Esquiú, nuestra tierra guarda un profundo legado de fe, historia y devoción. Descubrí templos centenarios, calvarios, espacios de oración y la Casa Natal del Beato, recorriendo caminos donde la espiritualidad, la cultura y las tradiciones permanecen vivas.\n\nViví una experiencia que invita al encuentro, la reflexión y la renovación de la fe.',
     isVisible: true,
   },
   footer: {
