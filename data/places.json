@@ -477,16 +477,18 @@
     "gallery": [
       "/images/casa-natal-esquiu.webp"
     ],
-    "openingHours": "Mar a Dom: 08:30 a 13:00 y 16:30 a 20:30 hs. Lunes cerrado.",
-    "phone": "+54 383 4491020",
-    "whatsapp": "5493834491020",
+    "openingHours": "Todos los días, feriados incluidos. Horario corrido de 8 a 20 hs.",
+    "phone": "+54 383 4782725",
+    "whatsapp": "5493834782725",
     "tags": [
       "Abierto ahora",
       "Accesible",
       "Con niños",
       "Patrimonio Esquiú",
       "Económico",
-      "Estacionamiento"
+      "Estacionamiento",
+      "Al aire libre",
+      "Vista a las sierras"
     ],
     "services": [
       "Visitas guiadas gratuitas",
@@ -496,7 +498,7 @@
     ],
     "subCategory": "Patrimonio Religioso e Histórico",
     "localityId": "san-jose",
-    "instagram": "turismofray",
+    "instagram": "@turismofray",
     "priceLevel": "$",
     "featured": true,
     "isImperdible": true,
@@ -1459,7 +1461,7 @@
     "gallery": [
       "/uploads/fray_1795662935259_hosteria_las_pirquitas_1795662952917.webp"
     ],
-    "openingHours": "Todos los días de 09:00 a 21:00 (sección meriendas)",
+    "openingHours": "Todos los días de 09:00 a 20 hs (sección meriendas)",
     "phone": "3834414903",
     "whatsapp": "5493834414903",
     "tags": [
@@ -1494,16 +1496,19 @@
     "locality": "Piedra Blanca",
     "lat": -28.3955991,
     "lng": -65.7039236,
-    "image": "/uploads/fray_1795662143232_paluma_cerveceria_1795662160707.jpg",
+    "image": "/uploads/fray_1796223903463_paluma_cerveceria_1796223921376.webp",
     "gallery": [
-      "/uploads/fray_1795662143232_paluma_cerveceria_1795662160707.jpg"
+      "/uploads/fray_1796223903463_paluma_cerveceria_1796223921376.webp"
     ],
     "openingHours": "Jueves, viernes, sábado y domingo desde las 21:00",
     "phone": "3834683333 / 3834329062 / 3834343454",
     "whatsapp": "5493834683333",
     "tags": [
       "Al aire libre",
-      "Estacionamiento"
+      "Estacionamiento",
+      "Con niños",
+      "Accesible",
+      "Acepta Mercado Pago"
     ],
     "services": [],
     "subCategory": "Bares y cervecerías",
@@ -1520,7 +1525,7 @@
     "name": "Amadeus Bar",
     "category": "comer",
     "shortDescription": "Bar y restó sobre Camino Real en Piedra Blanca.",
-    "description": "Bares y cervecerías sobre Camino Real en Piedra Blanca, con atención nocturna de miércoles a domingo y almuerzos los domingos.",
+    "description": "Miércoles y jueves: de 20:30 a 01:00 hs (cocina hasta las 00:30 hs).\nViernes y sábados: de 20:30 a 02:30 hs (cocina hasta la 01:30 hs).\nDomingos: de 20:30 a 01:00 hs (cocina hasta las 00:30 hs).\nFeriados: abierto.",
     "address": "Camino Real",
     "locality": "Piedra Blanca",
     "lat": -28.3929648,
@@ -1533,7 +1538,12 @@
     "phone": "3834036644",
     "whatsapp": "5493834036644",
     "tags": [
-      "Al aire libre"
+      "Al aire libre",
+      "Estacionamiento",
+      "Vista a las sierras",
+      "Acepta Mercado Pago",
+      "Con niños",
+      "Accesible"
     ],
     "services": [],
     "subCategory": "Bares y cervecerías",
@@ -2202,10 +2212,10 @@
     "id": "posada-pomancillo",
     "name": "Posada Pomancillo",
     "category": "dormir",
-    "shortDescription": "Posada serrana y relax absoluto en Collagasta.",
-    "description": "Hospedaje serrano en Pomancillo / Collagasta sobre la Ruta 22. Privacidad, piscina de verano, vista abierta a las cumbres y silencio reparador.",
-    "address": "Ruta 22, Collagasta",
-    "locality": "Collagasta",
+    "shortDescription": "Posada serrana y relax absoluto en Pomancillo.",
+    "description": "Hospedaje serrano en Pomancillo sobre la Ruta 22. Privacidad, vista abierta a las cumbres y silencio reparador. Desayuno incluido.",
+    "address": "Pomancillo",
+    "locality": "Pomancillo",
     "lat": -28.32,
     "lng": -65.72,
     "image": "/uploads/fray_1795693210766_posada_pomancillo_1795693228522.webp",
@@ -2216,11 +2226,11 @@
     "phone": "3834-572860",
     "whatsapp": "5493834572860",
     "tags": [
-      "Pet friendly",
       "Estacionamiento",
       "Con niños",
       "Accesible",
-      "Vista a las sierras"
+      "Vista a las sierras",
+      "Wi-Fi"
     ],
     "services": [
       "Habitaciones con vista",
