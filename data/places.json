@@ -1145,7 +1145,7 @@
     "id": "club-de-campo-la-carrera",
     "name": "Club de Campo Municipal La Carrera",
     "category": "actividades",
-    "shortDescription": "Espacio recreativo municipal en La Carrera.",
+    "shortDescription": "Abierto de Miércoles a Domingo de 11 a 20 hs.",
     "description": "Espacio recreativo municipal ubicado en La Carrera. La guía estacional no confirma servicio de camping o pernocte.",
     "address": "La Carrera",
     "locality": "La Carrera",
@@ -1164,7 +1164,8 @@
       "Con niños",
       "Estacionamiento",
       "Vista a las sierras",
-      "Económico"
+      "Económico",
+      "Accesible"
     ],
     "services": [
       "Espacio recreativo"
@@ -1231,7 +1232,8 @@
     "lng": -65.735,
     "image": "/uploads/fray_1795662847845_pileta_quinta_amadeus_1795662865472.jpg",
     "gallery": [
-      "/uploads/fray_1795662847845_pileta_quinta_amadeus_1795662865472.jpg"
+      "/uploads/fray_1795662847845_pileta_quinta_amadeus_1795662865472.jpg",
+      "/uploads/fray_1797262400599_pileta_quinta_amadeus_1797262420454.webp"
     ],
     "openingHours": "Jueves a domingo de 15:00 a 20:30",
     "phone": "3834254343",
@@ -1535,8 +1537,8 @@
       "/uploads/fray_1795662175321_amadeus_bar_1795662192923.jpg"
     ],
     "openingHours": "Miércoles a domingo desde las 20:30. Domingo: almuerzo de 13:00 a 15:30",
-    "phone": "3834036644",
-    "whatsapp": "5493834036644",
+    "phone": "3834254343",
+    "whatsapp": "+5493834254343",
     "tags": [
       "Al aire libre",
       "Estacionamiento",
@@ -1548,6 +1550,7 @@
     "services": [],
     "subCategory": "Bares y cervecerías",
     "localityId": "san-jose",
+    "instagram": "@quinta.amadeus",
     "priceLevel": "$$",
     "validationStatus": "pendiente_validacion",
     "validationNote": "Datos de Guía de Verano 2025-2026 (págs. 6-8). Horarios sujetos a reconfirmación.",
